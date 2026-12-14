@@ -1,0 +1,31 @@
+id: SL-003
+name: Registry Run Key Modified
+description: A value was set under a Run/RunOnce autostart key, a common persistence method.
+
+source:
+  channel: Microsoft-Windows-Sysmon/Operational
+  event_id: 13            # registry value set
+
+condition:
+  type: match
+  group_by: [user, host]
+  all:
+    - field: target_object
+      contains_any: ["\\CurrentVersion\\Run\\", "\\CurrentVersion\\RunOnce\\"]
+  # Tuning: skip an event only if EVERY item in one group matches.
+  # We check the writing program AND the key name, so malware merely
+  # copying the key name from a different program is still caught.
+  exclude:
+    # Edge re-writes its own auto-launch entry constantly (11 hits in the first lab run)
+    - - field: image
+        equals: 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+      - field: target_object
+        contains: MicrosoftEdgeAutoLaunch
+
+severity: medium
+
+mitre:
+  tactic: Persistence
+  technique: T1547.001
+
+false_positives: Installers and auto-updaters (browsers, chat apps, drivers) write Run keys all the time.

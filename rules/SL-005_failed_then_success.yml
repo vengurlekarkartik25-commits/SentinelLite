@@ -1,0 +1,27 @@
+id: SL-005
+name: Successful Logon After Failed Logons
+description: Several failed logons followed by a success for the same account from the same source. A guessed password may have worked.
+
+source:
+  channel: Security
+  event_id: [4625, 4624]
+
+condition:
+  type: sequence
+  failure_event_id: 4625
+  success_event_id: 4624
+  failures: 5              # at least this many failures...
+  timeframe: 300           # ...in the 5 minutes before the success
+  group_by: [source_ip, workstation, user]
+  same_user: true          # failures and success must be for the same account
+  # Network (3), remote desktop (10), and NetworkCleartext (8, used by SSH
+  # password auth on Windows). Type 5 (services) and 2/7 are background noise.
+  success_logon_types: ["3", "8", "10"]
+
+severity: high
+
+mitre:
+  tactic: Credential Access
+  technique: T1110
+
+false_positives: A user who forgot their password, tried several times, then remembered it.

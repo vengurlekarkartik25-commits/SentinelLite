@@ -1,0 +1,14 @@
+# Local data - contains real usernames, hostname and raw event XML. Never publish.
+sentinel.db
+sentinel.db-wal
+sentinel.db-shm
+*.db
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Sysmon download folder
+sysmon-setup/
+DEV_NOTES.md

@@ -1,0 +1,24 @@
+id: SL-001
+name: Repeated Failed Logins
+description: Several failed logons from the same source in a short time (possible password guessing).
+
+source:
+  channel: Security
+  event_id: 4625
+
+condition:
+  type: threshold
+  count: 5
+  timeframe: 120          # seconds
+  # First usable value wins. Local failures often have source_ip "-" or "::1",
+  # so we fall back to workstation name, then username.
+  group_by: [source_ip, workstation, user]
+
+severity: medium
+suppress_seconds: 300
+
+mitre:
+  tactic: Credential Access
+  technique: T1110
+
+false_positives: A user mistyping a password, or a service with an expired saved password.

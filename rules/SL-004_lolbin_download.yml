@@ -1,0 +1,25 @@
+id: SL-004
+name: File Download via certutil or bitsadmin
+description: Built-in Windows tools used to download a file. Attackers use them because they are signed Microsoft binaries.
+
+source:
+  channel: Microsoft-Windows-Sysmon/Operational
+  event_id: 1
+
+condition:
+  type: match
+  group_by: [user, host]
+  all:
+    - field: image
+      regex: '\\(certutil|bitsadmin)\.exe$'
+    # certutil -urlcache / -verifyctl, bitsadmin /transfer / /addfile
+    - field: command_line
+      regex: '[-/](urlcache|verifyctl|transfer|addfile)\b'
+
+severity: high
+
+mitre:
+  tactic: Command and Control
+  technique: T1105
+
+false_positives: Administrators occasionally use bitsadmin or certutil to fetch files or certificate lists.

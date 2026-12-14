@@ -1,0 +1,25 @@
+id: SL-002
+name: Encoded PowerShell Command
+description: PowerShell started with a Base64-encoded command, often used to hide what a script does.
+
+source:
+  channel: Microsoft-Windows-Sysmon/Operational
+  event_id: 1
+
+condition:
+  type: match
+  group_by: [user, host]
+  all:
+    - field: image
+      endswith_any: ["\\powershell.exe", "\\pwsh.exe"]
+    # -e / -ec / -enc / -EncodedCommand followed by a long Base64-looking string
+    - field: command_line
+      regex: '\s-(e|ec|en\w*)\s+[A-Za-z0-9+/=]{16,}'
+
+severity: high
+
+mitre:
+  tactic: Execution
+  technique: T1059.001
+
+false_positives: Some management and deployment tools legitimately use encoded commands.
